@@ -1,7 +1,7 @@
-package com.fatec.ocene.db.migration
+package com.fatec.finance_system.db.migration
 
-import com.fatec.ocene.db.Categories
-import com.fatec.ocene.db.Products
+import com.fatec.finance_system.db.Categories
+import com.fatec.finance_system.db.Transactions
 import org.flywaydb.core.api.migration.BaseJavaMigration
 import org.flywaydb.core.api.migration.Context
 import org.jetbrains.exposed.sql.Database
@@ -16,7 +16,7 @@ class V1__Initial_Schema : BaseJavaMigration() {
         val database = Database.connect({ FlywayConnection(connection) })
 
         transaction(database) {
-            SchemaUtils.create(Categories, Products)
+            SchemaUtils.create(Categories, Transactions)
         }
     }
 }

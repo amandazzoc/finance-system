@@ -1,0 +1,196 @@
+openapi: 3.0.3
+info:
+    title: Finance System API
+    version: 1.0.0
+    description: API documentation for categories and transactions endpoints.
+servers:
+    - url: http://localhost:8080
+paths:
+    /categories:
+        get:
+            summary: List categories
+            responses:
+                "200":
+                    description: Categories list
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: "#/components/schemas/Category"
+        post:
+            summary: Create category
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CategoryRequest"
+                        example:
+                            name: Salary
+                            type: INCOME
+            responses:
+                "201":
+                    description: Created category
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Category"
+    /categories/{id}:
+        put:
+            summary: Update category
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: integer
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CategoryRequest"
+                        example:
+                            name: Food
+                            type: EXPENSE
+            responses:
+                "200":
+                    description: Updated
+                "404":
+                    description: Category not found
+        delete:
+            summary: Delete category
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: integer
+            responses:
+                "204":
+                    description: Deleted
+                "404":
+                    description: Category not found
+    /transactions:
+        get:
+            summary: List transactions
+            responses:
+                "200":
+                    description: Transactions list
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: "#/components/schemas/Transaction"
+        post:
+            summary: Create transaction
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/TransactionRequest"
+                        example:
+                            description: Grocery shopping
+                            amount: 125.50
+                            category_id: 1
+            responses:
+                "201":
+                    description: Created transaction
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Transaction"
+                "400":
+                    description: Invalid category_id
+    /transactions/{id}:
+        put:
+            summary: Update transaction
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: integer
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/TransactionRequest"
+                        example:
+                            description: Grocery shopping (updated)
+                            amount: 130.00
+                            category_id: 1
+            responses:
+                "200":
+                    description: Updated
+                "400":
+                    description: Invalid category_id
+                "404":
+                    description: Transaction not found
+        delete:
+            summary: Delete transaction
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                      type: integer
+            responses:
+                "204":
+                    description: Deleted
+                "404":
+                    description: Transaction not found
+components:
+    schemas:
+        Category:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    nullable: true
+                name:
+                    type: string
+                type:
+                    type: string
+                    enum: [INCOME, EXPENSE]
+            required: [name, type]
+        CategoryRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                type:
+                    type: string
+                    enum: [INCOME, EXPENSE]
+            required: [name, type]
+        Transaction:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    nullable: true
+                description:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+                category_id:
+                    type: integer
+                    minimum: 1
+            required: [description, amount, category_id]
+        TransactionRequest:
+            type: object
+            properties:
+                description:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+                category_id:
+                    type: integer
+                    minimum: 1
+            required: [description, amount, category_id]

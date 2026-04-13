@@ -1,4 +1,4 @@
-package com.fatec.ocene.db.migration
+package com.fatec.finance_system.db.migration
 
 import java.sql.Connection
 

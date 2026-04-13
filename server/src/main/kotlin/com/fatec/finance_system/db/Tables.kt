@@ -1,17 +1,15 @@
-package com.fatec.ocene.db
+package com.fatec.finance_system.db
 
 import org.jetbrains.exposed.dao.id.IntIdTable
 import org.jetbrains.exposed.sql.ReferenceOption
 
 object Categories : IntIdTable("categories") {
-    val name = text("name")
-    val description = text("description").nullable()
+    val name = varchar("name", 255)
+    val type = varchar("type", 50)
 }
 
-object Products : IntIdTable("products") {
+object Transactions : IntIdTable("transactions") {
+    val description = varchar("description", 255)
+    val amount = double("amount")
     val categoryId = reference("category_id", Categories, onDelete = ReferenceOption.CASCADE)
-    val name = text("name")
-    val description = text("description").nullable()
-    val price = double("price")
-    val quantity = integer("quantity")
 }

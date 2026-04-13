@@ -1,7 +1,7 @@
-package com.fatec.ocene.db.migration
+package com.fatec.finance_system.db.migration
 
-import com.fatec.ocene.db.Categories
-import com.fatec.ocene.db.Products
+import com.fatec.finance_system.db.Categories
+import com.fatec.finance_system.db.Transactions
 import org.flywaydb.core.api.migration.BaseJavaMigration
 import org.flywaydb.core.api.migration.Context
 import org.jetbrains.exposed.sql.Database
@@ -15,54 +15,53 @@ class V2__Seed_Data : BaseJavaMigration() {
         val database = Database.connect({ FlywayConnection(connection) })
 
         transaction(database) {
-            seedCategoriesAndProducts()
+            seedCategoriesAndTransactions()
         }
     }
 
-    private fun seedCategoriesAndProducts() {
-        // categoria
-        data class CategorySeed(val name: String, val description: String)
+    private fun seedCategoriesAndTransactions() {
+        data class CategorySeed(val name: String, val type: String)
 
         val categories = listOf(
-            CategorySeed("Maquiagem", "Produtos para rosto, olhos e lábios"),
-            CategorySeed("Skincare", "Cuidados com a pele, hidratação e limpeza"),
-            CategorySeed("Acessórios", "Pincéis, esponjas e organizadores"),
-            CategorySeed("Cabelos", "Tratamento, finalização e escovas")
+            CategorySeed("Salário", "INCOME"),
+            CategorySeed("Alimentação", "EXPENSE"),
+            CategorySeed("Transporte", "EXPENSE"),
+            CategorySeed("Lazer", "EXPENSE")
         )
 
         categories.forEach { cat ->
+            // Insere a categoria e recupera o ID gerado
             val catId = Categories.insert {
                 it[name] = cat.name
-                it[description] = cat.description
+                it[type] = cat.type
             } get Categories.id
 
+            // Insere transações de exemplo baseadas na categoria
             when (cat.name) {
-                "Maquiagem" -> {
-                    insertProduct(catId.value, "Paleta de Sombras Edition", 89.90, 50, "24 cores vibrantes")
-                    insertProduct(catId.value, "Batom Matte Real", 35.00, 100, "Longa duração e alta pigmentação")
+                "Salário" -> {
+                    insertTransaction(catId.value, "Salário Mensal", 5000.00)
+                    insertTransaction(catId.value, "Bônus de Projeto", 1200.00)
                 }
-                "Skincare" -> {
-                    insertProduct(catId.value, "Sérum Ácido Hialurônico", 65.00, 30, "Hidratação profunda")
-                    insertProduct(catId.value, "Gel de Limpeza Facial", 42.90, 45, "Limpeza suave sem ressecar")
+                "Alimentação" -> {
+                    insertTransaction(catId.value, "Compra do Mês - Supermercado", 650.00)
+                    insertTransaction(catId.value, "Almoço Restaurante", 45.90)
                 }
-                "Acessórios" -> {
-                    insertProduct(catId.value, "Esponja de Maquiagem", 22.00, 200, "Acabamento natural")
-                    insertProduct(catId.value, "Kit de Pincéis Profissionais", 150.00, 15, "12 pincéis essenciais")
+                "Transporte" -> {
+                    insertTransaction(catId.value, "Abastecimento Posto", 200.00)
+                    insertTransaction(catId.value, "Uber", 32.50)
                 }
-                "Cabelos" -> {
-                    insertProduct(catId.value, "Óleo Reparador", 55.00, 40, "Brilho intenso e antifrizz")
+                "Lazer" -> {
+                    insertTransaction(catId.value, "Ingresso Cinema", 50.00)
                 }
             }
         }
     }
 
-    private fun insertProduct(catId: Int, name: String, price: Double, qty: Int, desc: String) {
-        Products.insert {
+    private fun insertTransaction(catId: Int, description: String, amount: Double) {
+        Transactions.insert {
             it[categoryId] = catId
-            it[this.name] = name
-            it[this.price] = price
-            it[this.quantity] = qty
-            it[this.description] = desc
+            it[this.description] = description
+            it[this.amount] = amount
         }
     }
 }

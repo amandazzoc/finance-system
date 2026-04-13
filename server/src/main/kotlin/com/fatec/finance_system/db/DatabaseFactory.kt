@@ -1,20 +1,20 @@
-package com.fatec.ocene.db
+package com.fatec.finance_system.db
 
 import org.flywaydb.core.Flyway
 import org.jetbrains.exposed.sql.Database
 
 object DatabaseFactory {
     fun init() {
-        val dbUrl = System.getenv("DB_URL") ?: "jdbc:postgresql://localhost:5432/oceane"
-        val dbUser = System.getenv("DB_USER") ?: "devuser"
-        val dbPassword = System.getenv("DB_PASSWORD") ?: "devpassword"
+        val dbUrl = System.getenv("DB_URL") ?: "jdbc:postgresql://localhost:5432/finance_db"
+        val dbUser = System.getenv("DB_USER") ?: "postgres"
+        val dbPassword = System.getenv("DB_PASSWORD") ?: "root"
 
         println("Conectando ao banco: $dbUrl com o usuário: $dbUser")
 
         try {
             val flyway = Flyway.configure()
                 .dataSource(dbUrl, dbUser, dbPassword)
-                .locations("classpath:com/fatec/ocene/db/migration")
+                .locations("classpath:com/fatec/finance_system/db/migration")
                 .baselineOnMigrate(true)
                 .load()
 
